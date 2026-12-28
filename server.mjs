@@ -1,3 +1,4 @@
+import {admin} from './admin.mjs'
 import {estimate as valueApartment,subject} from './valuation.mjs'
 import {randomUUID} from 'node:crypto'
 import http from 'node:http'
@@ -17,7 +18,7 @@ const money=n=>n.toLocaleString(lang)+' Kč'
 const switcher=languages.map(l=>`<a lang="${l}" hreflang="${l}" href="${root(l)+path}" ${lang===l?'aria-current="page"':''}>${l==='cs'?'CZ':l.toUpperCase()}</a>`).join('')
 const logo=`<a class="logo" href="${prefix}/"><svg width="40" height="42" viewBox="0 0 40 42" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 39V19a17 17 0 0 1 34 0v20M9 39V19a11 11 0 0 1 22 0v20M15 39V19a5 5 0 0 1 10 0v20"/></svg>Patro</a>`
 const types=[t.all,t.flats,t.cafes,t.restaurants]
-const lots=properties.map(p=>[p.image,p.category,escape(p.title[lang]??p.title.cs),escape(p.location),p.area.toLocaleString(lang),p.price,p.rent,escape(p.description[lang]??p.description.cs),p.id,p.demo])
+const lots=properties.map(p=>[p.image,p.category,escape(p.title[lang]??p.title.cs),escape(p.location),p.area.toLocaleString(lang),p.price,p.rent,escape(p.description[lang]??p.description.cs),p.id,p.demo,p.photos||[]])
 const options=prices.map((p,i)=>`<option value="${i+1}">Praha ${i+1}</option>`).join('')
 const estimate=`<button class="btn" data-value>${t.estimate} ${arrow}</button>`
 const links=articles.map(([id,n],i)=>`<a href="${prefix}/journal/${id}"><small>${i<3?t.analysis:i<5?t.business:t.flats}</small>${n}${arrow}</a>`).join('')
@@ -30,7 +31,7 @@ return `<section class="hero"><div class="copy">
 <figure><img id="scene" src="/4.webp" alt="${t.view}"><figcaption><span class="index" aria-hidden="true">01 / 04</span><svg width="19" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span id="place" aria-live="polite">Vinohrady, Praha 2</span><button aria-label="${t.prev}" data-slide="-1">${arrow}</button><button aria-label="${t.next}" data-slide="1">${arrow}</button></figcaption></figure>
 </section>
 <section id="catalog"><div class="row"><h2>${t.listings}</h2><div class="tabs">${types.map((s,i)=>`<button data-filter="${i}" aria-pressed="${!i}">${s}</button>`).join('')}</div></div>
-${properties.some(p=>p.demo)?`<p class="note">${t.demo}</p>`:''}<p id="empty" role="status" ${lots.length?'hidden':''}>${t.empty}</p><div class="grid">${lots.map(([img,type,n,l,a,p,r,d,id,demo])=>`<button class="lot" data-type="${type}" data-id="${id}" data-demo="${demo}"><div class="pic"><img loading="lazy" src="/${img}.webp" alt=""></div><div class="meta"><span>${l}${demo?' · '+t.example:''}</span><span>${a} ${t.sqm}</span></div><strong>${n}</strong><div class="price"><span>${r?t.transfer:t.sale}</span> <b>${money(p)}</b></div>${r?`<div class="price"><span>${t.rent}</span> ${money(r)}${t.monthly}</div>`:''}<template>${d}</template></button>`).join('')}</div>
+${properties.some(p=>p.demo)?`<p class="note">${t.demo}</p>`:''}<p id="empty" role="status" ${lots.length?'hidden':''}>${t.empty}</p><div class="grid">${lots.map(([img,type,n,l,a,p,r,d,id,demo,photos])=>`<button class="lot" data-type="${type}" data-id="${id}" data-demo="${demo}" data-photos="${photos.join(',')}"><div class="pic"><img loading="lazy" src="${photos.length?'/media/'+photos[0]+'.webp?thumb':'/'+img+'.webp'}" alt=""></div><div class="meta"><span>${l}${demo?' · '+t.example:''}</span><span>${a} ${t.sqm}</span></div><strong>${n}</strong><div class="price"><span>${r?t.transfer:t.sale}</span> <b>${money(p)}</b></div>${r?`<div class="price"><span>${t.rent}</span> ${money(r)}${t.monthly}</div>`:''}<template>${d}</template></button>`).join('')}</div>
 </section>
 <section class="band"><div><h2>${t.planning}</h2>${t.before}</div>${estimate}</section>
 <section id="journal"><h2>${t.journal}</h2>${links}</section>`
@@ -68,10 +69,11 @@ const routes=languages.flatMap(l=>paths.map(p=>root(l)+p))
 await setup()
 const attempts=[]
 http.createServer(async(req,res)=>{
- const send=(type,s,status=200)=>{res.writeHead(status,{'Cache-Control':type.startsWith('image/')||type==='font/woff2'?'public, max-age=86400':'no-store','Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",'Referrer-Policy':'strict-origin-when-cross-origin','Content-Type':type+'; charset=utf-8','X-Content-Type-Options':'nosniff'});res.end(s)}
+ const send=(type,s,status=200)=>{res.writeHead(status,{'Cache-Control':(type.startsWith('image/')&&!req.url.includes('media/'))||type==='font/woff2'?'public, max-age=86400':'no-store','Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",'Referrer-Policy':'strict-origin-when-cross-origin','Content-Type':type+'; charset=utf-8','X-Content-Type-Options':'nosniff'});res.end(s)}
  let lang='cs'
  try{
  const u=new URL(req.url,base)
+ if(/^\/(admin|media)(\/|$)/.test(u.pathname))return await admin(req,res,u,base,send)
  lang=languages.find(l=>root(l)&&u.pathname.startsWith(root(l)+'/'))||'cs'
  const path=u.pathname.slice(root(lang).length)
  if(['/ru','/en'].includes(path)){res.writeHead(308,{Location:path+'/'});return res.end()}

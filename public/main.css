@@ -169,3 +169,7 @@ button svg, a svg{flex-shrink:0}
  .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
  .tabs button{text-align:start}
 }
+.gallery{display:flex;flex-wrap:wrap;gap:var(--sm);margin-top:var(--sm)}
+.gallery button{width:3.75rem;height:3rem;border:2px solid transparent;padding:2px}
+.gallery [aria-pressed=true]{border-color:var(--accent)}
+dialog .pic img{object-fit:contain;background:var(--surface)}

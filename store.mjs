@@ -13,7 +13,7 @@ const samples=[
  return {id:image+1,image,category,title:localized(''),description:localized('Detail'),location,area,price,rent,demo:true}
 })
 if(process.env.NODE_ENV==='production'&&!process.env.DATABASE_URL)throw Error('DATABASE_URL required in production')
-const pool=process.env.DATABASE_URL?new pg.Pool({connectionString:process.env.DATABASE_URL,max:5,
+export const pool=process.env.DATABASE_URL?new pg.Pool({connectionString:process.env.DATABASE_URL,max:5,
  connectionTimeoutMillis:8000,statement_timeout:8000,idleTimeoutMillis:20000}):null
 pool?.on('error',e=>console.error('Database connection error',e.code))
 export const persistent=Boolean(pool)
@@ -41,19 +41,30 @@ export async function setup(){
     status text NOT NULL DEFAULT 'new' CHECK(status IN ('new','contacted','closed'))
    );
    CREATE INDEX IF NOT EXISTS leads_status_date ON leads(status,created_at DESC);
+   ALTER TABLE properties ADD COLUMN IF NOT EXISTS photos uuid[] NOT NULL DEFAULT '{}',
+    ADD COLUMN IF NOT EXISTS archived boolean NOT NULL DEFAULT false,
+    ADD COLUMN IF NOT EXISTS revision integer NOT NULL DEFAULT 0;
+   ALTER TABLE leads ADD COLUMN IF NOT EXISTS notes text NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS revision integer NOT NULL DEFAULT 0;
+   CREATE TABLE IF NOT EXISTS property_photos(
+    id uuid PRIMARY KEY, property_id integer REFERENCES properties(id) ON DELETE CASCADE,
+    photo bytea NOT NULL, thumb bytea NOT NULL, created_at timestamptz NOT NULL DEFAULT now()
+   );
+   CREATE INDEX IF NOT EXISTS photos_owner ON property_photos(property_id);
    CREATE TABLE IF NOT EXISTS migrations (name text PRIMARY KEY);
   `)
   const seed=await client.query("INSERT INTO migrations(name) VALUES ('initial-samples') ON CONFLICT DO NOTHING")
   if(seed.rowCount)for(const p of samples)await client.query(
    'INSERT INTO properties (id,category,title,description,location,area,price,rent,image,published,demo) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,true,true)',
    [p.id,p.category,p.title,p.description,p.location,p.area,p.price,p.rent,p.image])
+  await client.query("DELETE FROM property_photos WHERE property_id IS NULL AND created_at<now()-interval '24 hours'")
   await client.query('COMMIT')
  }catch(e){await client.query('ROLLBACK');throw e}
  finally{client.release()}
 }
 export async function listings(){
  if(!pool)return samples
- return (await pool.query('SELECT id,category,title,description,location,area,price,rent,image,demo FROM properties WHERE published ORDER BY demo,created_at DESC,id')).rows
+ return (await pool.query('SELECT id,category,title,description,location,area,price,rent,image,demo,photos FROM properties WHERE published ORDER BY demo,created_at DESC,id')).rows
 }
 export async function saveLead(r){
  if(!pool)return appendFile(process.env.LEADS_FILE||'leads.ndjson',JSON.stringify(r)+'\n',{mode:0o600})

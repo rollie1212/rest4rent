@@ -34,6 +34,31 @@ all('[data-filter]').forEach(b=>b.onclick=()=>{
 all('.lot').forEach(l=>l.onclick=()=>{
  state={propertyId:Number(l.dataset.id)};topic=l.querySelector('strong').textContent
  show(l.innerHTML+'<p>'+l.querySelector('template').innerHTML+`</p><button class="btn" id="ask">${l.dataset.demo==='true'?t.similar:t.detailsRequest}</button>`)
+ const photos=l.dataset.photos?.split(',').filter(Boolean)||[]
+ if(photos.length){
+  const pic=panel.querySelector('.pic img')
+  let index=0
+  function selectPhoto(next){
+   index=next
+   pic.src='/media/'+photos[index]+'.webp'
+   pic.alt=topic+' · '+(index+1)
+   panel.querySelectorAll('[data-gallery]').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
+  }
+  if(photos.length>1){
+   const gallery=document.createElement('div')
+   gallery.className='gallery'
+   photos.forEach((id,i)=>{
+    const button=document.createElement('button')
+    button.type='button';button.dataset.gallery=i
+    button.setAttribute('aria-label',topic+' · '+(i+1))
+    button.innerHTML='<img loading="lazy" alt="" src="/media/'+id+'.webp?thumb">'
+    button.onclick=()=>selectPhoto(i)
+    gallery.append(button)
+   })
+   pic.closest('.pic').after(gallery)
+  }
+  selectPhoto(0)
+ }
  $('#ask').onclick=contact
 })
 const values=f=>Object.fromEntries(new FormData(f))
