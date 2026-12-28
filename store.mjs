@@ -13,8 +13,8 @@ const samples=[
  return {id:image+1,image,category,title:localized(''),description:localized('Detail'),location,area,price,rent,demo:true}
 })
 if(process.env.NODE_ENV==='production'&&!process.env.DATABASE_URL)throw Error('DATABASE_URL required in production')
-const pool=process.env.DATABASE_URL&&new pg.Pool({connectionString:process.env.DATABASE_URL,max:5,
- connectionTimeoutMillis:8000,statement_timeout:8000,idleTimeoutMillis:20000})
+const pool=process.env.DATABASE_URL?new pg.Pool({connectionString:process.env.DATABASE_URL,max:5,
+ connectionTimeoutMillis:8000,statement_timeout:8000,idleTimeoutMillis:20000}):null
 pool?.on('error',e=>console.error('Database connection error',e.code))
 export const persistent=Boolean(pool)
 export async function setup(){

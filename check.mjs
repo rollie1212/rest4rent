@@ -10,7 +10,8 @@ const base='http://127.0.0.1:4891'
 const app=spawn(process.execPath,['server.mjs'],{env:{...process.env,NODE_ENV:'test',DATABASE_URL:'',HOST:'127.0.0.1',GEMINI_API_KEY:'',PATRO_TEST:'1',PORT:'4891',SITE_URL:base,LEADS_FILE:file}})
 let browser
 try{
-await once(app.stdout,'data')
+app.stderr.pipe(process.stderr)
+await Promise.race([once(app.stdout,'data'),once(app,'exit').then(()=>{throw Error('Test server exited before startup')})])
 browser=await chromium.launch({channel:'chrome',headless:true})
 const page=await browser.newPage()
 const errors=[]
