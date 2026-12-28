@@ -1,0 +1,65 @@
+import {chromium} from 'playwright-core'
+import assert from 'node:assert/strict'
+import {labelsFor} from './public/ui.js'
+import {spawn} from 'node:child_process'
+import {once} from 'node:events'
+import {mkdtemp,readFile} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
+const file=(await mkdtemp(tmpdir()+'/patro-'))+'/test.ndjson'
+const base='http://127.0.0.1:4891'
+const app=spawn(process.execPath,['server.mjs'],{env:{...process.env,NODE_ENV:'test',DATABASE_URL:'',HOST:'127.0.0.1',GEMINI_API_KEY:'',PATRO_TEST:'1',PORT:'4891',SITE_URL:base,LEADS_FILE:file}})
+let browser
+try{
+await once(app.stdout,'data')
+browser=await chromium.launch({channel:'chrome',headless:true})
+const page=await browser.newPage()
+const errors=[]
+page.on('pageerror',err=>errors.push(err))
+page.setDefaultTimeout(4500)
+const paths=[...(await (await fetch(base+'/sitemap.xml')).text()).matchAll(/<loc>(.*?)<\/loc>/g)]
+assert.equal(paths.length,27)
+for(const [,url] of paths){
+ const html=await (await fetch(url)).text()
+ assert(html.includes('rel="canonical" href="'+url+'"'))
+ assert(!/undefined|\$\{/.test(html),url)
+ if(!url.includes('/ru/'))assert(!/[А-Яа-я]/.test(html))
+}
+for(const lang of ['cs','ru','en']){
+ const t=labelsFor(lang),prefix=lang==='cs'?'':'/'+lang
+ for(const width of [1440,1024,768,320,375,390]){
+ await page.setViewportSize({width,height:950})
+ await page.goto(base+prefix+'/')
+ await page.evaluate(()=>document.fonts.ready)
+ assert.equal(await page.locator('html').getAttribute('lang'),lang)
+ if(width===1440||width===390)await page.screenshot({path:'patro-'+lang+'-'+width+'.jpg',quality:90})
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+ }
+ await page.click('[data-filter="2"]')
+ assert.equal(await page.locator('.lot:visible').count(),1)
+ await page.click('.lot:visible')
+ assert.equal(await page.innerText('#ask'),t.similar)
+ await page.click('#close')
+ await page.click('.actions [data-value]')
+ await page.selectOption('[name=district]','2')
+ await page.fill('[name=street]','Korunní')
+ await page.fill('[name=area]','60')
+ await page.click('dialog .btn')
+ await page.click('dialog .btn')
+ await page.waitForSelector('#sell',{timeout:50000})
+ assert(await page.locator('#comps a').count()>=3)
+ console.log(await page.innerText('.mid'))
+ assert.equal(await page.innerText('#sell'),t.sell)
+ await page.click('#sell')
+ await page.fill('[name=name]','Test')
+ await page.fill('[name=phone]','+420 000 000 000')
+ await page.check('[name=consent]')
+ await page.click('dialog .btn')
+ await page.getByText(t.saved).waitFor()
+ await page.goto(base+prefix+'/journal/ceny-praha')
+ await page.click('.langs a[lang="en"]')
+ assert.equal(page.url(),base+'/en/journal/ceny-praha')
+ console.log(lang,'OK')
+}
+assert.deepEqual((await readFile(file,'utf8')).trim().split('\n').map(l=>JSON.parse(l).lang),['cs','ru','en'])
+assert.deepEqual(errors,[])
+}finally{await browser?.close();app.kill()}

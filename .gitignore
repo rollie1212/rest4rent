@@ -1,0 +1,11 @@
+node_modules/
+.env
+leads.ndjson
+.env.*
+!.env.example
+.unslop/
+*.ndjson
+*.log
+*.jpg
+.DS_Store
+.railway/

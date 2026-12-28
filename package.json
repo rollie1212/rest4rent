@@ -1,0 +1,23 @@
+{
+  "name": "rfr",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.mjs",
+  "scripts": {
+    "test": "node --test valuation.test.mjs && node check.mjs",
+    "start": "node --env-file-if-exists=.env server.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@fontsource/cormorant-garamond": "^6.0.0",
+    "pg": "^8.23.1",
+    "playwright-core": "^1.66.1"
+  },
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  }
+}
