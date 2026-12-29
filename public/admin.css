@@ -64,3 +64,11 @@ dt{color:var(--muted)}
 #editTitle{overflow-wrap:anywhere;min-width:0}
 #fields img{object-fit:cover}
 #fields p{margin-bottom:var(--md)}
+.draftRow{display:flex;align-items:center;gap:var(--md);border-bottom:var(--line)}
+.draftRow .record{flex:1;min-width:0;border-bottom:0}
+.quick,#publishAll{font-size:var(--fine);min-height:var(--tap);padding:var(--sm) var(--md)}
+#publishAll{margin-left:auto}
+@media(max-width:56rem){
+ .draftRow{display:block;padding-bottom:var(--md)}
+ .quick{margin-left:auto}
+}

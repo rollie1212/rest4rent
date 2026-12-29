@@ -79,6 +79,26 @@ async function saveProperty(data){
  }catch(e){await client.query('ROLLBACK');throw e}
  finally{client.release()}
 }
+// Publish the reviewed revisions atomically, without rewriting content or photos.
+async function publish(items){
+ if(!Array.isArray(items)||!items.length||items.length>100||
+    items.some(p=>!Number.isSafeInteger(p?.id)||!Number.isSafeInteger(p.revision))||
+    new Set(items.map(p=>p.id)).size!==items.length)invalid()
+ const client=await pool.connect()
+ try{
+  await client.query('BEGIN')
+  const ids=items.map(p=>p.id)
+  const {rows}=await client.query('SELECT id,revision,published,archived,photos,demo FROM properties WHERE id=ANY($1::int[]) ORDER BY id FOR UPDATE',[ids])
+  if(rows.length!==items.length||rows.some(p=>p.published||p.archived||items.find(i=>i.id===p.id).revision!==p.revision))
+   invalid('Список изменился. Нажмите «Обновить» и проверьте черновики.',409)
+  const missing=rows.filter(p=>!p.demo&&!p.photos.length)
+  if(missing.length)invalid('Сначала добавьте фотографии в объекты '+missing.map(p=>'#'+p.id).join(', ')+'.')
+  await client.query('UPDATE properties SET published=true,revision=revision+1 WHERE id=ANY($1::int[])',[ids])
+  await client.query('COMMIT')
+  return {ids}
+ }catch(e){await client.query('ROLLBACK');throw e}
+ finally{client.release()}
+}
 async function upload(req){
  const bytes=await body(req,12*1024*1024)
  let photo,thumb
@@ -131,6 +151,7 @@ export async function admin(req,res,url,base,send){
    const session=await authenticate(req,data.password)
    sessions.delete(token);cookie(session);return json({})
   }
+  if(path==='/admin/publish')return json(await publish(data.items))
   if(path==='/admin/property')return json(await saveProperty(data))
   if(path==='/admin/lead'){
    if(!uuid.test(data.id)||!['new','contacted','closed'].includes(data.status))invalid()

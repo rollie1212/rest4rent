@@ -66,6 +66,20 @@ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 $('#refresh').onclick=()=>load()
 for(const button of document.querySelectorAll('[data-tab]'))button.onclick=()=>changeTab(button.dataset.tab)
 filter.onchange=search.oninput=draw
+let publishing=false
+async function publish(items){
+ if(publishing)return
+ const ids=items.map(p=>'#'+p.id).join(', ')
+ if(!confirm('Опубликовать на сайте '+ids+'? Карточки станут доступны всем посетителям.'))return
+ publishing=true
+ workspace.inert=true
+ message.textContent='Публикация…'
+ try{
+  await request('publish',{items:items.map(({id,revision})=>({id,revision}))})
+  if(await load())message.textContent='Опубликовано на сайте: '+ids+'.'
+ }catch(err){message.textContent=err.message}
+ finally{publishing=false;workspace.inert=false;message.scrollIntoView({block:'nearest'})}
+}
 function draw(){
  if(!data)return
  const products=tab==='properties'
@@ -74,6 +88,10 @@ function draw(){
   const parts=products?[p.id,p.location,...Object.values(p.title),categories[p.category]]:[p.name,p.phone,p.topic,p.property_id,p.estimate?.street]
   return (!filter.value||status(p)===filter.value)&&parts.join(' ').toLowerCase().replace(/\s/g,'').includes(q)
  })
+ const drafts=products?rows.filter(p=>status(p)==='draft'):[]
+ $('#batch').hidden=drafts.length<2||drafts.length>100
+ $('#publishAll').textContent='Опубликовать все черновики в списке ('+drafts.length+')'
+ $('#publishAll').onclick=()=>publish(drafts)
  const count=data.leads.filter(l=>l.status==='new').length
  document.querySelector('[data-tab=leads]').textContent='Заявки'+(count?' ('+count+')':'')
  $('#heading').textContent=(products?'Объекты':'Заявки')+' · '+rows.length
@@ -84,8 +102,11 @@ function draw(){
    <span><b>${esc(p.title.ru||p.title.cs)}</b><small>#${p.id} · ${esc(p.location)} · ${p.area} м²</small></span>
    <span><b>${money(p.price)}</b><small>${p.rent?money(p.rent)+'/мес.':categories[p.category]}</small></span>`:
    `<span><b>${esc(p.name)}</b><small>${date(p.created_at)}</small></span><span>${esc(p.phone)}<small>${esc(p.lang.toUpperCase())}</small></span><span>${esc(p.topic)}</span>`
-  return `<button class="record ${products?'':'lead'}" data-row="${i}">${body}<span class="${['new','published'].includes(status(p))?'active':''}">${labels[status(p)]}${p.demo?'<small>Пример</small>':''}</span><span>↗</span></button>`
+  const record=`<button class="record ${products?'':'lead'}" data-row="${i}">${body}<span class="${['new','published'].includes(status(p))?'active':''}">${labels[status(p)]}${p.demo?'<small>Пример</small>':''}</span><span>↗</span></button>`
+  if(!products||status(p)!=='draft')return record
+  return `<div class="draftRow">${record}<button class="btn quick" data-publish="${i}" aria-label="Опубликовать объект #${p.id}">Опубликовать</button></div>`
  }).join('')||'<p>'+(data[tab].length?'Ничего не найдено. Измените поиск или фильтр.':products?'Добавьте первый объект.':'Новые заявки с сайта появятся здесь.')+'</p>'
+ for(const el of document.querySelectorAll('[data-publish]'))el.onclick=()=>publish([rows[el.dataset.publish]])
  for(const el of document.querySelectorAll('[data-row]'))el.onclick=()=>openEditor(rows[el.dataset.row])
 }
 function gallery(){
@@ -152,6 +173,10 @@ function openEditor(item={}){
  out.textContent=''
  $('#editTitle').textContent=tab==='leads'?item.name:item.id?'Объект #'+item.id:'Новый объект'
  if(tab==='properties')propertyFields(item);else leadFields(item)
+ const state=fields.querySelector('[name=state]')
+ const caption=()=>{$('#submit').textContent=state&&state.value==='published'&&!item.published?'Опубликовать':'Сохранить'}
+ if(state)state.onchange=caption
+ caption()
  dialog.showModal();dialog.scrollTop=0
 }
 $('#add').onclick=()=>openEditor()
