@@ -470,9 +470,9 @@ const labels = {
     "en": "AI commentary."
   },
   "brand": {
-    "ru": "Patro · Прага",
-    "cs": "Patro · Praha",
-    "en": "Patro · Prague"
+    "ru": "rest4rent · Прага",
+    "cs": "rest4rent · Praha",
+    "en": "rest4rent · Prague"
   },
   "callback": {
     "ru": "Заказать звонок",

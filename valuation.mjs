@@ -18,7 +18,7 @@ export function subject(x){
 async function download(url){
  const old=cache.get(url)
  if(old?.until>Date.now())return old.pending
- const pending=fetch(url,{redirect:'error',signal:AbortSignal.timeout(7000),headers:{'User-Agent':'Patro/1.0 (Prague property comparison)'}}).then(async r=>{
+ const pending=fetch(url,{redirect:'error',signal:AbortSignal.timeout(7000),headers:{'User-Agent':'rest4rent/1.0 (Prague property comparison)'}}).then(async r=>{
   if(!r.ok)throw Error('source '+r.status)
   return r.text()
  }).catch(e=>{cache.delete(url);throw e})

@@ -15,7 +15,7 @@ function render(path,lang,properties){
 const t=labelsFor(lang), articles=journals[lang], prefix=root(lang)
 const money=n=>n.toLocaleString(lang)+' Kč'
 const switcher=languages.map(l=>`<a lang="${l}" hreflang="${l}" href="${root(l)+path}" ${lang===l?'aria-current="page"':''}>${l==='cs'?'CZ':l.toUpperCase()}</a>`).join('')
-const logo=`<a class="logo" href="${prefix}/"><svg width="40" height="42" viewBox="0 0 40 42" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 39V19a17 17 0 0 1 34 0v20M9 39V19a11 11 0 0 1 22 0v20M15 39V19a5 5 0 0 1 10 0v20"/></svg>Patro</a>`
+const logo=`<a class="logo" href="${prefix}/"><svg width="40" height="42" viewBox="0 0 40 42" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 39V19a17 17 0 0 1 34 0v20M9 39V19a11 11 0 0 1 22 0v20M15 39V19a5 5 0 0 1 10 0v20"/></svg>rest4rent</a>`
 const types=[t.all,t.flats,t.cafes,t.restaurants,...pages[lang].home.slice(2,4)]
 const options=prices.map((p,i)=>`<option value="${i+1}">Praha ${i+1}</option>`).join('')
 const estimate=`<button class="btn" data-value>${t.estimate} ${arrow}</button>`
@@ -34,7 +34,7 @@ const desc=p?[p.location,p.area+' '+t.sqm,(p.rent?t.transfer:t.sale)+' '+money(p
 const image=p?imageFor(p):'/4.webp'
 const extra=[]
 let kind='WebPage',entity={}
-const crumbs=[['Patro','/']]
+const crumbs=[['rest4rent','/']]
 const categories=['cafes','bars','bistros','restaurants','shops']
 if(p||categories.includes(key)){
  const parent=(p?.category===1)?'flats':'business'
@@ -79,7 +79,7 @@ function landing(){
  extra.push({'@type':'FAQPage',mainEntity:[{'@type':'Question',name:question,acceptedAnswer:{'@type':'Answer',text:answer}}]})
  const cta=flats?estimate:`<button class="btn" data-contact="${name}">${key==='about'?t.contacts:t.discuss} ${arrow}</button>`
  if(key==='about')kind='ContactPage'
- else if(service)entity.mainEntity={'@type':'Service',name,areaServed:'Praha',provider:{'@id':base+'/#patro'}}
+ else if(service)entity.mainEntity={'@type':'Service',name,areaServed:'Praha',provider:{'@id':base+'/#rest4rent'}}
  else kind='CollectionPage'
  return `<section class="landing"><h1>${name}</h1><p>${intro}</p>
  ${key==='business'?topics(categories):''}

@@ -17,13 +17,13 @@ export function sitemap(base,articles,properties){
  return '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+entries.map(e=>e.languages.map(l=>'<url><loc>'+esc(base+root(l)+e.path)+'</loc>'+(e.date?'<lastmod>'+e.date.toISOString()+'</lastmod>':'')+'</url>').join('')).join('')+'</urlset>'
 }
 export function head({base,path,lang,title,desc,image,kind,entity,crumbs,property,extra=[]}){
- const url=base+root(lang)+path, name=title+' | Patro'
+ const url=base+root(lang)+path, name=title+' | rest4rent'
  const locales=languages.filter(l=>!property||available(property,l))
  const robots=property&&(property.demo||!locales.includes(lang))?'<meta name="robots" content="noindex">':''
- const agent={'@type':'RealEstateAgent','@id':base+'/#patro',name:'Patro',url:base+'/',areaServed:'Praha'}
- const graph=[agent,{'@type':kind,name:title,description:desc,url,image:base+image,inLanguage:lang,publisher:{'@id':agent['@id']},...entity},...extra]
+ const agent={'@type':'RealEstateAgent','@id':base+'/#rest4rent',name:'rest4rent',url:base+'/',areaServed:'Praha'}
+ const graph=[agent,{'@type':kind,name:kind==='WebSite'?'rest4rent':title,description:desc,url,image:base+image,inLanguage:lang,publisher:{'@id':agent['@id']},...entity},...extra]
  if(crumbs.length>1)graph.push({'@type':'BreadcrumbList',itemListElement:crumbs.map(([label,href],i)=>({'@type':'ListItem',position:i+1,name:label,item:base+root(lang)+href}))})
- const tags={'og:title':name,'og:description':desc,'og:url':url,'og:image':base+image,'og:type':kind==='Article'?'article':'website','og:site_name':'Patro','og:locale':{cs:'cs_CZ',en:'en_GB',ru:'ru_RU'}[lang]}
+ const tags={'og:title':name,'og:description':desc,'og:url':url,'og:image':base+image,'og:type':kind==='Article'?'article':'website','og:site_name':'rest4rent','og:locale':{cs:'cs_CZ',en:'en_GB',ru:'ru_RU'}[lang]}
  return `<title>${esc(name)}</title>${robots}<meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(url)}">
  ${Object.entries(tags).map(([k,v])=>`<meta property="${k}" content="${esc(v)}">`).join('')}
  <meta name="twitter:card" content="summary_large_image">

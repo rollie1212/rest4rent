@@ -110,7 +110,7 @@ button:disabled{opacity:.7;cursor:progress}
  .copy{padding-right:var(--md)}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media(max-width:56rem){
+@media(max-width:62rem){
  header{gap:var(--sm)}
  nav{display:none}
  nav.open{display:grid;position:absolute;top:100%;background:var(--paper);padding:var(--lg);width:100%;border-bottom:var(--line)}
@@ -149,6 +149,11 @@ button:disabled{opacity:.7;cursor:progress}
  td,th{padding:var(--xs)}
 }
 @media(max-width:24rem){.tabs,.actions{gap:var(--sm)}.actions .btn{padding-inline:var(--sm)}}
+@media(max-width:23rem){
+ header .logo{font-size:1.125rem}
+ header .logo svg{height:1.25em}
+ .langs a{min-width:2.375rem}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.lot:hover img{transform:none}}
 dialog{overscroll-behavior:contain}
 body:has(dialog[open]){overflow:hidden}

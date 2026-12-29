@@ -26,17 +26,23 @@ for(const [,url] of paths){
  assert.equal((html.match(/rel="alternate"/g)||[]).length,4,url)
  const graph=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1])['@graph']
  assert(graph.some(e=>e.url===url))
+ assert.match(html,/<title>.* \| rest4rent<\/title>/)
+ assert(html.includes('property="og:site_name" content="rest4rent"'))
+ assert(graph.some(e=>e['@type']==='RealEstateAgent'&&e.name==='rest4rent'))
+ assert(graph.every(e=>e['@type']!=='WebSite'||e.name==='rest4rent'))
+ assert(!html.includes('Patro'))
  assert(!/undefined|\$\{/.test(html),url)
  if(!url.includes('/ru/'))assert(!/[А-Яа-я]/.test(html))
 }
 for(const lang of ['cs','ru','en']){
  const t=labelsFor(lang),prefix=lang==='cs'?'':'/'+lang
- for(const width of [1440,1024,768,320,375,390]){
+ for(const width of [1440,1024,900,768,320,375,390]){
  await page.setViewportSize({width,height:950})
  await page.goto(base+prefix+'/')
  await page.evaluate(()=>document.fonts.ready)
+ assert.equal(await page.innerText('header .logo'),'rest4rent')
  assert.equal(await page.locator('html').getAttribute('lang'),lang)
- if(width===1440||width===390)await page.screenshot({path:'patro-'+lang+'-'+width+'.jpg',quality:90})
+ if(width===1440||width===390)await page.screenshot({path:'rest4rent-'+lang+'-'+width+'.jpg',quality:90})
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
  }
  await page.click('[data-filter="2"]')

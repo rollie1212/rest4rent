@@ -1,6 +1,10 @@
-# Patro · SEO and public site rules
+# rest4rent · SEO and public site rules
 
 Apply these rules to public pages, the catalogue, publishing workflow and editorial work. The project is an SSR Node.js app on Railway with PostgreSQL. Read README.md and run the relevant checks before shipping.
+
+## Brand
+
+The approved public name is **rest4rent**. Use exactly this lowercase spelling with the digit 4 in every language, including the wordmark, admin, page titles, Open Graph and structured data. Keep it unchanged unless the owner explicitly requests a rename.
 
 ## Search intent and navigation
 
@@ -9,7 +13,7 @@ Apply these rules to public pages, the catalogue, publishing workflow and editor
 - Use real anchors with href, descriptive text and visible breadcrumbs. Cards, related listings and language switches must work without JavaScript. Return complete HTML on direct requests. Never rely on a modal, click handler or fragment for a listing's only URL.
 - Give every indexable page one descriptive H1, a distinct localized title and description, a self-canonical URL, reciprocal hreflang links (including x-default), Open Graph image, URL and description. Generate absolute URLs from SITE_URL. Avoid tracking or filter parameters in canonicals.
 - Generate sitemap.xml from live public routes. Exclude samples, drafts, archived listings, private endpoints, admin, forms and untranslated duplicates. Use real modification times only. Serve 404 for withdrawn offers, and remove their image access and internal links. Allow search crawlers on public content in robots.txt. Protect private data with authentication and noindex, independently of robots.txt.
-- Use escaped JSON-LD matching visible facts. Choose WebSite and RealEstateAgent for Patro, Article for editorial content, ItemList for collections, Service for services, Offer for business transfers, RealEstateListing for real property and BreadcrumbList for navigation. Only mark up visible questions and answers. Distinguish the one-time transfer price from monthly rent. Never market a business takeover as ownership of the building.
+- Use escaped JSON-LD matching visible facts. Choose WebSite and RealEstateAgent for rest4rent, Article for editorial content, ItemList for collections, Service for services, Offer for business transfers, RealEstateListing for real property and BreadcrumbList for navigation. Only mark up visible questions and answers. Distinguish the one-time transfer price from monthly rent. Never market a business takeover as ownership of the building.
 - Use responsive WebP photos, explicit aspect ratios, descriptive localized alt text and lazy loading below the fold. Explain illustrative imagery. Keep private addresses and financial details out of markup unless approved for publication.
 
 ## Editorial standards

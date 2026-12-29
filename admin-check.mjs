@@ -23,6 +23,8 @@ try{
  p.setDefaultTimeout(5000)
  const snap=async name=>{if(process.env.ADMIN_PREVIEWS)await p.screenshot({path:'.unslop/'+name+'.jpg'})}
  await p.goto(base+'/admin')
+ assert.equal(await p.innerText('header .logo'),'rest4rent')
+ assert.equal(await p.title(),'Управление · rest4rent')
  assert.equal((await fetch(base+'/admin/data')).status,401)
  await p.fill('[name=password]',pass)
  await p.click('#login button')
