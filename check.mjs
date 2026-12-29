@@ -30,6 +30,11 @@ for(const [,url] of paths){
  assert(html.includes('property="og:site_name" content="rest4rent"'))
  assert(graph.some(e=>e['@type']==='RealEstateAgent'&&e.name==='rest4rent'))
  assert(graph.every(e=>e['@type']!=='WebSite'||e.name==='rest4rent'))
+ if(url.endsWith('/o-nas')){
+  assert(graph.some(e=>e['@type']==='AboutPage'))
+  assert.equal(graph.find(e=>e['@type']==='FAQPage').mainEntity.length,8)
+  assert.equal((html.match(/<details>/g)||[]).length,8)
+ }
  assert(!html.includes('Patro'))
  assert(!/undefined|\$\{/.test(html),url)
  if(!url.includes('/ru/'))assert(!/[А-Яа-я]/.test(html))
@@ -45,6 +50,16 @@ for(const lang of ['cs','ru','en']){
  if(width===1440||width===390)await page.screenshot({path:'rest4rent-'+lang+'-'+width+'.jpg',quality:90})
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
  }
+ await page.goto(base+prefix+'/o-nas')
+ for(const width of [320,390,768,1440]){
+  await page.setViewportSize({width,height:900})
+  await page.evaluate(()=>document.fonts.ready)
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+ }
+ await page.click('details:first-child summary')
+ await page.click('#contact button')
+ await page.waitForSelector('dialog [name=phone]')
+ await page.goto(base+prefix+'/')
  await page.click('[data-filter="2"]')
  assert.equal(await page.locator('.lot:visible').count(),1)
  await page.click('.lot:visible')

@@ -1,3 +1,4 @@
+import {about,aboutPage} from './about.mjs'
 import {admin} from './admin.mjs'
 import {estimate as valueApartment,subject} from './valuation.mjs'
 import {randomUUID} from 'node:crypto'
@@ -28,9 +29,10 @@ const a=articles.find(x=>path==='/journal/'+x[0])
 if(path!=='/'&&!a&&!p&&!key)return
 const idx=articles.indexOf(a)
 const titleOf=x=>x.title[lang]||x.title.cs
-const title=p?titleOf(p):a?a[1]:key?copy[key][0]:words[1]
+const profile=about[lang]
+const title=key==='about'?profile.title:p?titleOf(p):a?a[1]:key?copy[key][0]:words[1]
 const description=p&&(p.description[lang]||p.description.cs||'')
-const desc=p?[p.location,p.area+' '+t.sqm,(p.rent?t.transfer:t.sale)+' '+money(p.price),p.rent?t.rent+' '+money(p.rent)+t.monthly:'',description.replace(/\s+/g,' ').slice(0,95)].filter(Boolean).join(' · '):a?a[2]:key?copy[key][1]:t.subtitle
+const desc=key==='about'?profile.desc:p?[p.location,p.area+' '+t.sqm,(p.rent?t.transfer:t.sale)+' '+money(p.price),p.rent?t.rent+' '+money(p.rent)+t.monthly:'',description.replace(/\s+/g,' ').slice(0,95)].filter(Boolean).join(' · '):a?a[2]:key?copy[key][1]:t.subtitle
 const image=p?imageFor(p):'/4.webp'
 const extra=[]
 let kind='WebPage',entity={}
@@ -42,7 +44,7 @@ if(p||categories.includes(key)){
  if(p&&parent==='business')crumbs.push([copy[sectionFor(p)][0],paths[sectionFor(p)]])
 }
 if(a)crumbs.push([copy.journal[0],paths.journal])
-if(path!=='/')crumbs.push([title,path])
+if(path!=='/')crumbs.push([key==='about'?profile.label:title,path])
 const breadcrumbs=path==='/'?'':`<div class="crumbs">${crumbs.map(([n,h],i)=>i===crumbs.length-1?`<span aria-current="page">${escape(n)}</span>`:`<a href="${prefix+h}">${escape(n)}</a>`).join(' / ')}</div>`
 const topics=keys=>`<div class="topics">${keys.map(k=>`<a href="${prefix+paths[k]}">${copy[k][0]}</a>`).join('')}</div>`
 function info(x){
@@ -71,15 +73,20 @@ function detail(){
  ${similar.length?`<section><h2>${words[4]}</h2>${cards(similar)}</section>`:''}`
 }
 function landing(){
+ if(key==='about'){
+  kind='AboutPage'
+  entity={mainEntity:{'@id':base+'/#rest4rent'},headline:profile.heading}
+  extra.push({'@type':'FAQPage',mainEntity:profile.questions.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))})
+  return aboutPage(lang,prefix,arrow)
+ }
  const [name,intro,question,answer]=copy[key]
  if(key==='journal')return `<section id="journal"><h1>${name}</h1><p>${intro}</p>${links}</section>`
- const service=['valuation','sell','about'].includes(key)
+ const service=['valuation','sell'].includes(key)
  const group=properties.filter(x=>key==='business'?x.category!==1:sectionFor(x)===key)
  const flats=['flats','valuation'].includes(key)
  extra.push({'@type':'FAQPage',mainEntity:[{'@type':'Question',name:question,acceptedAnswer:{'@type':'Answer',text:answer}}]})
- const cta=flats?estimate:`<button class="btn" data-contact="${name}">${key==='about'?t.contacts:t.discuss} ${arrow}</button>`
- if(key==='about')kind='ContactPage'
- else if(service)entity.mainEntity={'@type':'Service',name,areaServed:'Praha',provider:{'@id':base+'/#rest4rent'}}
+ const cta=flats?estimate:`<button class="btn" data-contact="${name}">${t.discuss} ${arrow}</button>`
+ if(service)entity.mainEntity={'@type':'Service',name,areaServed:'Praha',provider:{'@id':base+'/#rest4rent'}}
  else kind='CollectionPage'
  return `<section class="landing"><h1>${name}</h1><p>${intro}</p>
  ${key==='business'?topics(categories):''}
@@ -107,9 +114,9 @@ const body=p?detail():key?landing():a?`<article><a href="${prefix}/journal">${t.
 return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 ${head({base,path,lang,title,desc,image,kind,entity,crumbs,property:p,extra})}
 <link rel="stylesheet" href="/main.css"><script type="module" src="/client.js"></script></head>
-<body data-db="${persistent}" class="v1"><header>${logo}<nav id="primary"><a href="${prefix}/#catalog">${t.catalog}</a><a href="${prefix}${paths.valuation}">${t.valuation}</a><a href="${prefix}/journal">${t.analysis}</a><a href="${prefix}/o-nas">${t.contacts}</a></nav><div class="langs">${switcher}</div><button id="menu" aria-controls="primary" aria-label="${t.menu}" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 8h20M2 16h20"/></svg></button></header>
+<body data-db="${persistent}" class="v1"><header>${logo}<nav id="primary"><a href="${prefix}/#catalog">${t.catalog}</a><a href="${prefix}${paths.valuation}">${t.valuation}</a><a href="${prefix}/journal">${t.analysis}</a><a href="${prefix}/o-nas">${profile.label}</a></nav><div class="langs">${switcher}</div><button id="menu" aria-controls="primary" aria-label="${t.menu}" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 8h20M2 16h20"/></svg></button></header>
 <main>${breadcrumbs}${body}</main>
-<footer>${logo}<span>${t.city}</span><a href="${prefix}/#catalog">${t.catalog}</a><a href="${prefix}/journal">${t.analysis}</a><a href="${prefix}/o-nas">${t.contacts}</a></footer>
+<footer>${logo}<span>${t.city}</span><a href="${prefix}/#catalog">${t.catalog}</a><a href="${prefix}/journal">${t.analysis}</a><a href="${prefix}/o-nas#contact">${t.contacts}</a></footer>
 <dialog aria-label="${t.request}"><button id="close" aria-label="${t.close}">×</button><div id="panel"></div></dialog>
 <template id="districts">${options}</template></body></html>`
 }

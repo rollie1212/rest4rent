@@ -10,7 +10,6 @@ export const pages={
  shops:['Přenechání obchodní provozovny v Praze','U obchodu v nákupním centru zjistěte základní nájem, poplatky za služby a příspěvek na marketing.','Je zboží součástí odstupného?','Požádejte o soupis zboží s pořizovacími cenami a dohodněte termín inventury při předání.'],
  valuation:['Odhad ceny bytu v Praze','Zadejte ulici, městskou část, dispozici, plochu a stav bytu. Porovnáme podobné nabídky v okolí.','Jak číst výsledné rozmezí?','Vychází z nabídkových cen. Skutečná prodejní cena se může lišit. Bez alespoň tří srovnatelných bytů odhad nevydáme.'],
  sell:['Jak prodat podnik v Praze','Připravte podklady k odstupnému, nájmu a vybavení. Domluvte si konzultaci o prodeji kavárny, baru nebo obchodu.','Čím začít?','Sepište vlastní a pronajaté vybavení zvlášť. Připravte nájemní smlouvu a přehled tržeb a nákladů po měsících.'],
- about:['rest4rent v Praze — o nás a kontakt','Pomáháme s prodejem bytů a převzetím podniků v Praze. Nabídky zveřejňujeme česky, rusky a anglicky.','Jak se zeptat na konkrétní nabídku?','Otevřete nabídku a vyplňte jméno a telefon. K žádosti automaticky připojíme vybranou nemovitost nebo podnik.'],
  journal:['Pražský realitní trh a převzetí podniků','Analýzy cen bytů podle městských částí a praktické návody pro kupující i prodávající v Praze.']},
  ru:{
  home:['Квартиры и бизнес','Продажа квартир и переуступка бизнеса в Праге','Бистро','Магазины','Похожие объявления','Добавлено','Обновлено'],
@@ -23,7 +22,6 @@ export const pages={
  shops:['Переуступка магазинов в Праге','Для магазина в торговом центре запросите базовую ставку аренды, плату за обслуживание и маркетинговые сборы.','Входит ли товар в переуступку?','Запросите перечень остатков с закупочными ценами и согласуйте дату инвентаризации при передаче.'],
  valuation:['Оценка квартиры в Праге','Укажите улицу, район, планировку, площадь и состояние квартиры. Сравним с похожими предложениями поблизости.','Как понимать диапазон цен?','Расчёт основан на ценах объявлений. Итоговая сумма сделки может отличаться. Для оценки нужны хотя бы три аналога.'],
  sell:['Как продать бизнес в Праге','Подготовьте сведения об аренде, оборудовании и цене переуступки. Обсудите с нами продажу кафе, бара или магазина.','С чего начать?','Разделите собственное и арендованное оборудование. Подготовьте договор аренды и помесячные данные о выручке и расходах.'],
- about:['rest4rent в Праге — о нас и контакты','Помогаем продавать квартиры и передавать готовый бизнес в Праге. Публикуем объявления на чешском, русском и английском.','Как задать вопрос об объекте?','Откройте объявление и оставьте имя и телефон. Мы автоматически прикрепим выбранный объект к заявке.'],
  journal:['Рынок недвижимости и бизнеса в Праге','Анализ цен на квартиры по районам Праги и практические руководства для покупателей и продавцов бизнеса.']},
  en:{
  home:['Homes & businesses','Apartments and businesses for sale in Prague','Bistros','Shops','Similar listings','Added','Updated'],
@@ -36,6 +34,5 @@ export const pages={
  shops:['Retail business transfers in Prague','For a shop in a shopping centre, ask for base rent, service charges and marketing contributions.','Does the transfer include stock?','Ask for a stock list with purchase costs and agree on a date for a joint inventory at handover.'],
  valuation:['Prague apartment valuation','Enter the street, district, layout, floor area and condition of your apartment to compare nearby listings.','How should I read the range?','The estimate uses asking prices. Final sale prices can differ. We need at least three comparable listings to provide a range.'],
  sell:['Sell a business in Prague','Prepare details of rent, equipment and your proposed transfer fee. Talk to us about selling a café, bar or shop.','Where should I start?','Separate owned equipment from rentals. Gather the lease and a monthly breakdown of sales and costs.'],
- about:['About rest4rent and how to contact us','We help with apartment sales and business transfers in Prague. Browse listings in Czech, Russian and English.','How do I ask about a listing?','Open the listing and leave your name and phone number. We automatically attach the selected property or business to your enquiry.'],
  journal:['Prague property and business guides','Explore apartment prices by Prague district and practical guides for buyers and sellers of local businesses.']}
 }

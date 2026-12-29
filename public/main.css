@@ -202,3 +202,27 @@ dialog .pic img{object-fit:contain;background:var(--surface)}
  .crumbs{margin-block:var(--md)}
  .crumbs span{display:none}
 }
+.about{margin-bottom:var(--space);overflow-wrap:anywhere}
+.aboutLead,.areas,.story{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--section)}
+.aboutLead{align-items:center;margin-bottom:var(--space)}
+.aboutLead h1{font-size:clamp(2.15rem,4vw,4.6rem);line-height:1.04;text-wrap:balance}
+.aboutLead img{height:auto;aspect-ratio:1.32}
+.about p{line-height:1.7;max-width:65ch;color:var(--muted)}
+.about a,.areas button{color:var(--accent);font-weight:700;text-align:left}
+.about a:hover,.areas button:hover{text-decoration:underline}
+.areas{margin-block:var(--xl) var(--space);gap:var(--xl) var(--section)}
+.areas>div,.story,.about details{border-top:var(--line)}
+.areas h3{margin:var(--lg) 0 0;font:500 var(--brand)/1.1 var(--display);letter-spacing:-.03em}
+.areas a,.areas button{display:inline-flex;align-items:center;min-height:var(--tap)}
+.story{grid-template-columns:2fr 3fr;padding-block:var(--section)}
+.story p:first-child,.story details:first-child{margin-top:0;border:0}
+.story summary{cursor:pointer;font-weight:700;padding-block:var(--md)}
+.story summary::marker{color:var(--accent)}
+#contact{padding:var(--xl);background:var(--surface)}
+#contact button{margin-top:var(--md)}
+@media(max-width:50rem){
+ .aboutLead,.areas,.story{grid-template-columns:minmax(0,1fr);gap:var(--lg)}
+ .story{padding-block:var(--xl)}
+ #contact{padding:var(--md)}
+ #contact button{width:100%;padding-inline:var(--sm)}
+}
