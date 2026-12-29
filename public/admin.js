@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s)
 const login=$('#login'),workspace=$('#workspace'),dialog=$('dialog'),edit=$('#edit'),fields=$('#fields')
 const message=$('#message'),out=$('output'),filter=$('#filter'),search=$('#search')
 const labels={draft:'Черновик',published:'Опубликован',archived:'В архиве',new:'Новая',contacted:'В работе',closed:'Закрыта'}
-const categories={1:'Квартира',2:'Кафе или бар',3:'Ресторан'}
+const categories={1:'Квартира',2:'Кафе или бар',3:'Ресторан',4:'Бистро и dark kitchen',5:'Магазин'}
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const money=v=>Number(v).toLocaleString('ru')+' Kč'
 const date=v=>new Date(v).toLocaleString('ru',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Prague'})

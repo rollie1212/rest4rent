@@ -18,10 +18,14 @@ const errors=[]
 page.on('pageerror',err=>errors.push(err))
 page.setDefaultTimeout(4500)
 const paths=[...(await (await fetch(base+'/sitemap.xml')).text()).matchAll(/<loc>(.*?)<\/loc>/g)]
-assert.equal(paths.length,27)
+assert.equal(paths.length,60)
 for(const [,url] of paths){
  const html=await (await fetch(url)).text()
  assert(html.includes('rel="canonical" href="'+url+'"'))
+ assert.equal((html.match(/<h1>/g)||[]).length,1,url)
+ assert.equal((html.match(/rel="alternate"/g)||[]).length,4,url)
+ const graph=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1])['@graph']
+ assert(graph.some(e=>e.url===url))
  assert(!/undefined|\$\{/.test(html),url)
  if(!url.includes('/ru/'))assert(!/[А-Яа-я]/.test(html))
 }
@@ -39,7 +43,10 @@ for(const lang of ['cs','ru','en']){
  assert.equal(await page.locator('.lot:visible').count(),1)
  await page.click('.lot:visible')
  assert.equal(await page.innerText('#ask'),t.similar)
+ assert(page.url().includes('/nabidky/'))
+ await page.click('#ask')
  await page.click('#close')
+ await page.goto(base+prefix+'/')
  await page.click('.actions [data-value]')
  await page.selectOption('[name=district]','2')
  await page.fill('[name=street]','Korunní')

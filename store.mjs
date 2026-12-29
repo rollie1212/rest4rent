@@ -1,3 +1,12 @@
+import {names,slugFor} from './seo.mjs'
+export async function assignSlugs(client,initial=false){
+ const {rows}=await client.query('SELECT id,title FROM properties WHERE published AND NOT demo AND slug IS NULL ORDER BY id FOR UPDATE')
+ for(const p of rows){
+  const i=p.id-100
+  const known=initial&&['kavárny','baru','bistra','dark kitchen','obchodního'][i]&&p.title.cs.toLowerCase().includes(['kavárny','baru','bistra','dark kitchen','obchodního'][i])
+  await client.query('UPDATE properties SET slug=$1 WHERE id=$2',[known?names[i]:slugFor(p),p.id])
+ }
+}
 import pg from 'pg'
 import {appendFile} from 'node:fs/promises'
 import {labelsFor} from './public/ui.js'
@@ -57,6 +66,15 @@ export async function setup(){
   if(seed.rowCount)for(const p of samples)await client.query(
    'INSERT INTO properties (id,category,title,description,location,area,price,rent,image,published,demo) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,true,true)',
    [p.id,p.category,p.title,p.description,p.location,p.area,p.price,p.rent,p.image])
+  const migration=await client.query("INSERT INTO migrations(name) VALUES ('listing-pages') ON CONFLICT DO NOTHING")
+  if(migration.rowCount){
+   await client.query(`ALTER TABLE properties ADD COLUMN slug text UNIQUE, ADD COLUMN updated_at timestamptz,
+    DROP CONSTRAINT properties_category_check, ADD CONSTRAINT properties_category_check CHECK(category BETWEEN 1 AND 5);
+    UPDATE properties SET category=CASE WHEN id=104 THEN 5 ELSE 4 END,revision=revision+1
+    WHERE category=2 AND published AND NOT demo AND
+    ((id IN (102,103) AND title->>'cs' ILIKE '%bistra%') OR (id=104 AND title->>'cs' ILIKE '%obchodního%'))`)
+   await assignSlugs(client,true)
+  }
   await client.query("DELETE FROM property_photos WHERE property_id IS NULL AND created_at<now()-interval '24 hours'")
   await client.query('COMMIT')
  }catch(e){await client.query('ROLLBACK');throw e}
@@ -64,7 +82,7 @@ export async function setup(){
 }
 export async function listings(){
  if(!pool)return samples
- return (await pool.query('SELECT id,category,title,description,location,area,price,rent,image,demo,photos FROM properties WHERE published ORDER BY demo,created_at DESC,id')).rows
+ return (await pool.query('SELECT id,category,title,description,location,area,price,rent,image,demo,photos,slug,updated_at,created_at FROM properties WHERE published AND NOT archived ORDER BY demo,created_at DESC,id')).rows
 }
 export async function saveLead(r){
  if(!pool)return appendFile(process.env.LEADS_FILE||'leads.ndjson',JSON.stringify(r)+'\n',{mode:0o600})

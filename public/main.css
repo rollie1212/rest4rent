@@ -173,3 +173,27 @@ button svg, a svg{flex-shrink:0}
 .gallery button{width:3.75rem;height:3rem;border:2px solid transparent;padding:2px}
 .gallery [aria-pressed=true]{border-color:var(--accent)}
 dialog .pic img{object-fit:contain;background:var(--surface)}
+.hero h1{font-size:clamp(2.4rem,4.6vw,5rem);text-wrap:balance}
+.crumbs,.topics{font-size:var(--fine);color:var(--muted);overflow-wrap:anywhere}
+.crumbs{margin:var(--lg) var(--rail) var(--xl)}
+.crumbs a,.topics a{text-decoration:underline;text-underline-offset:.25em}
+.topics{display:flex;flex-wrap:wrap;gap:var(--md) var(--lg);margin-block:var(--xl)}
+.detail{display:grid;grid-template-columns: minmax(0,1.2fr) minmax(0,1fr);gap:var(--section);align-items:start}
+.detail .pic img{object-fit:contain;background:var(--surface)}
+.gallery a{width:5rem;height:3.75rem;padding:2px;border:2px solid transparent}
+.gallery [aria-current=true]{border-color:var(--accent)}
+.detail h1,.landing h1,section#journal h1{font-size:var(--heading);line-height:1.07;margin-block:var(--md) var(--xl);max-width:24em}
+.detail .price{justify-content:space-between}
+.detail .price b{font-size:var(--card)}
+#ask{margin:var(--lg) 0 var(--sm)}
+.description,.landing p{max-width:68ch;line-height:1.75;overflow-wrap:anywhere}
+.description{white-space:pre-line;padding-top:var(--xl);border-top:var(--line);margin-top:var(--xl)}
+.description,main:has(.detail),.landing{margin-bottom:var(--space)}
+.answer{border-top:var(--line);padding-top:var(--xl);margin-top:var(--section)}
+.answer h2{font-size:var(--brand)}
+@media(max-width:45rem){
+ .hero h1{font-size:clamp(2.35rem,10vw,4.5rem)}
+ .detail{display:block}
+ .crumbs{margin-block:var(--md)}
+ .crumbs span{display:none}
+}

@@ -1,3 +1,4 @@
+import {assignSlugs} from './store.mjs'
 import {randomBytes,randomUUID,scrypt,timingSafeEqual} from 'node:crypto'
 import {promisify} from 'node:util'
 import {readFile} from 'node:fs/promises'
@@ -41,7 +42,7 @@ async function authenticate(req,password){
 }
 async function saveProperty(data){
  const category=Number(data.category),area=Number(data.area),price=Number(data.price),rent=Number(data.rent||0)
- if(![1,2,3].includes(category)||!(area>0&&area<=100000)||!Number.isInteger(price)||price<1||price>2147483647||!Number.isInteger(rent)||rent<0||rent>2147483647)invalid()
+ if(![1,2,3,4,5].includes(category)||!(area>0&&area<=100000)||!Number.isInteger(price)||price<1||price>2147483647||!Number.isInteger(rent)||rent<0||rent>2147483647)invalid()
  const title={},description={}
  for(const lang of ['cs','ru','en']){
   const name=str(data.title?.[lang]??'',160,lang==='cs'), text=str(data.description?.[lang]??'',4000)
@@ -69,9 +70,10 @@ async function saveProperty(data){
   if(data.state==='published'&&!photos.length&&!demo)invalid('Добавьте хотя бы одно фото перед публикацией.')
   const args=[category,title,description,location,area,price,rent,photos,data.state==='published',data.state==='archived',demo]
   const row=previous?
-   await client.query('UPDATE properties SET category=$1,title=$2,description=$3,location=$4,area=$5,price=$6,rent=$7,photos=$8,published=$9,archived=$10,demo=$11,revision=revision+1 WHERE id=$12 RETURNING id',[...args,data.id]):
+   await client.query('UPDATE properties SET updated_at=now(),category=$1,title=$2,description=$3,location=$4,area=$5,price=$6,rent=$7,photos=$8,published=$9,archived=$10,demo=$11,revision=revision+1 WHERE id=$12 RETURNING id',[...args,data.id]):
    await client.query('INSERT INTO properties(category,title,description,location,area,price,rent,photos,published,archived,demo,image) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,0) RETURNING id',args)
   const id=row.rows[0].id
+  await assignSlugs(client)
   await client.query('UPDATE property_photos SET property_id=$1 WHERE id=ANY($2::uuid[])',[id,photos])
   await client.query('DELETE FROM property_photos WHERE property_id=$1 AND NOT(id=ANY($2::uuid[]))',[id,photos])
   await client.query('COMMIT')
@@ -93,7 +95,8 @@ async function publish(items){
    invalid('Список изменился. Нажмите «Обновить» и проверьте черновики.',409)
   const missing=rows.filter(p=>!p.demo&&!p.photos.length)
   if(missing.length)invalid('Сначала добавьте фотографии в объекты '+missing.map(p=>'#'+p.id).join(', ')+'.')
-  await client.query('UPDATE properties SET published=true,revision=revision+1 WHERE id=ANY($1::int[])',[ids])
+  await client.query('UPDATE properties SET updated_at=now(),published=true,revision=revision+1 WHERE id=ANY($1::int[])',[ids])
+  await assignSlugs(client)
   await client.query('COMMIT')
   return {ids}
  }catch(e){await client.query('ROLLBACK');throw e}

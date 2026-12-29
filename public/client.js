@@ -31,35 +31,16 @@ all('[data-filter]').forEach(b=>b.onclick=()=>{
  all('.lot').forEach(l=>l.hidden=b.dataset.filter!=='0'&&l.dataset.type!==b.dataset.filter)
  $('#empty').hidden=!!$('.lot:not([hidden])')
 })
-all('.lot').forEach(l=>l.onclick=()=>{
- state={propertyId:Number(l.dataset.id)};topic=l.querySelector('strong').textContent
- show(l.innerHTML+'<p>'+l.querySelector('template').innerHTML+`</p><button class="btn" id="ask">${l.dataset.demo==='true'?t.similar:t.detailsRequest}</button>`)
- const photos=l.dataset.photos?.split(',').filter(Boolean)||[]
- if(photos.length){
-  const pic=panel.querySelector('.pic img')
-  let index=0
-  function selectPhoto(next){
-   index=next
-   pic.src='/media/'+photos[index]+'.webp'
-   pic.alt=topic+' · '+(index+1)
-   panel.querySelectorAll('[data-gallery]').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
-  }
-  if(photos.length>1){
-   const gallery=document.createElement('div')
-   gallery.className='gallery'
-   photos.forEach((id,i)=>{
-    const button=document.createElement('button')
-    button.type='button';button.dataset.gallery=i
-    button.setAttribute('aria-label',topic+' · '+(i+1))
-    button.innerHTML='<img loading="lazy" alt="" src="/media/'+id+'.webp?thumb">'
-    button.onclick=()=>selectPhoto(i)
-    gallery.append(button)
-   })
-   pic.closest('.pic').after(gallery)
-  }
-  selectPhoto(0)
- }
- $('#ask').onclick=contact
+if($('#ask'))$('#ask').onclick=()=>{
+ state={propertyId:Number($('#ask').dataset.property)}
+ topic=$('h1').textContent.slice(0,250)
+ contact()
+}
+all('[data-gallery]').forEach(a=>a.onclick=e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey)return
+ e.preventDefault()
+ $('.detail .pic img').src=a.getAttribute('href')
+ all('[data-gallery]').forEach(el=>el.setAttribute('aria-current',String(el===a)))
 })
 const values=f=>Object.fromEntries(new FormData(f))
 function bind(handler){
@@ -142,5 +123,5 @@ function contact(){
  })
  phone.form.addEventListener('submit',e=>{validate();if(!phone.reportValidity()){e.preventDefault();e.stopImmediatePropagation()}},true)
 }
-all('[data-contact]').forEach(b=>b.onclick=()=>{state={};topic=t.consult;contact()})
+all('[data-contact]').forEach(b=>b.onclick=()=>{state={};topic=b.dataset.contact||t.consult;contact()})
 all('[data-value]').forEach(b=>b.onclick=()=>{state={};topic=t.selling;locationStep()})
