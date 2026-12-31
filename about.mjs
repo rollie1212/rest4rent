@@ -1,7 +1,21 @@
 import {paths} from './seo.mjs'
 
+const broker={
+ name:'Artem Starikov',phone:'+420 773 152 421',email:'restconsult@seznam.cz',ico:'21281378'
+}
+export function founder(lang,base){
+ const c=about[lang]
+ return {'@type':'Person','@id':base+paths.about+'#artem',name:broker.name,
+  jobTitle:c.role,description:c.bio,telephone:broker.phone.replaceAll(' ',''),
+  email:broker.email,identifier:{'@type':'PropertyValue',propertyID:'IČO',value:broker.ico},
+  knowsLanguage:['cs','en','uk','ru']}
+}
+
 export const about={
  cs:{
+ role:'Zakladatel rest4rent a realitní zprostředkovatel',
+ bio:'Artem působí na českém realitním trhu od roku 2017. Specializuje se na prodej gastronomických podniků, komerčních nemovitostí a investice v hotelnictví. Absolvoval dva magisterské programy v oblasti práva a financí a v Česku složil profesní zkoušku realitního zprostředkovatele.',
+ experience:'Sám zakládal a provozoval gastronomické podniky, věnoval se marketingu a rozvoji technologických startupů. Více než 16 let se zabývá pivovarnictvím a pivní kulturou. Při posuzování podniku proto bere v úvahu i každodenní provoz a zkušenosti místních restauratérů a pivovarníků.',
  label:'O nás',title:'Prodej restaurací, kaváren a hotelů v Praze',
  desc:'V Praze zprostředkováváme prodej restaurací, barů, kaváren a hotelů. Pomáháme také s komerčními a rezidenčními nemovitostmi. Zkušenosti od roku 2017.',
  heading:'Specialisté na prodej gastronomických podniků a nemovitostí',
@@ -27,6 +41,9 @@ export const about={
  ['Kolik stojí vaše služby?','Provize závisí na typu nemovitosti nebo podniku, rozsahu práce a náročnosti transakce. Domluvíme ji předem.']],
  contact:'Kontaktujte nás',cta:'Sjednat nezávaznou konzultaci',city:'Praha, Česká republika'},
  ru:{
+ role:'Основатель rest4rent и брокер по недвижимости',
+ bio:'Артём работает на чешском рынке недвижимости с 2017 года. Специализируется на продаже заведений общепита, коммерческой недвижимости и инвестициях в гостиничный бизнес. Получил две магистерские степени в области права и финансов и сдал в Чехии профессиональный экзамен брокера по недвижимости.',
+ experience:'Артём сам открывал заведения и управлял ими, занимался маркетингом и развивал технологические стартапы. Более 16 лет он занимается пивоварением и пивной культурой. При оценке бизнеса учитывает, как устроена ежедневная работа заведения, и опирается на опыт местных рестораторов и пивоваров.',
  label:'О нас',title:'Продажа ресторанов, кафе и отелей в Праге',
  desc:'Помогаем продавать рестораны, бары, кафе и отели в Праге, подбирать коммерческую и жилую недвижимость. Работаем на чешском рынке с 2017 года.',
  heading:'Специалисты по продаже ресторанного бизнеса и недвижимости',
@@ -52,6 +69,9 @@ export const about={
  ['Сколько стоят ваши услуги?','Комиссия зависит от типа объекта, объёма работы и сложности сделки. Размер и условия согласуем заранее.']],
  contact:'Связаться с нами',cta:'Записаться на консультацию',city:'Прага, Чехия'},
  en:{
+ role:'Founder of rest4rent and real estate broker',
+ bio:'Artem has worked in Czech real estate since 2017. He specialises in hospitality business sales, commercial property and hotel investments. He holds two master’s degrees in law and finance and passed the Czech professional examination for real estate brokers.',
+ experience:'Artem has opened and run hospitality businesses, worked in marketing and helped develop technology startups. He has been involved in brewing and beer culture for over 16 years. When assessing a business, he draws on his experience of day-to-day operations and his relationships with local restaurateurs and brewers.',
  label:'About us',title:'Restaurant, café and hotel sales in Prague',
  desc:'We broker sales of restaurants, cafés, bars and hotels in Prague and help clients buy, sell and lease commercial and residential property. Active since 2017.',
  heading:'Specialists in hospitality business sales and real estate',
@@ -85,8 +105,11 @@ export function aboutPage(lang,prefix,arrow){
  <img src="/4.webp" alt="" fetchpriority="high"></div>
  <h2>${c.services}</h2><div class="areas">${c.areas.map(([title,text,link],i)=>`<div><h3>${title}</h3><p>${text}</p>${targets[i]?`<a href="${prefix+targets[i]}">${link} →</a>`:`<button data-contact="${link}">${link} →</button>`}</div>`).join('')}</div>
  <div class="story"><h2>${c.approach}</h2><div><p>${c.practice}</p><p>${c.international}</p></div></div>
+ <div class="story" id="artem"><div><h2>${lang==='ru'?'Артём Стариков':broker.name}</h2><p>${c.role}</p></div>
+ <div><p>${c.bio}</p><p>${c.experience}</p></div></div>
  <div class="story"><h2>${c.faq}</h2><div>${c.questions.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></div>
- <div class="story" id="contact"><div><h2>${c.contact}</h2><p>rest4rent · ${c.city}</p></div>
- <div>
+ <div class="story" id="contact"><div><h2>${c.contact}</h2><p>${broker.name} · IČO ${broker.ico}<br>${c.city}</p></div>
+ <div><address><a href="tel:${broker.phone.replaceAll(' ','')}">${broker.phone}</a>
+ <a href="mailto:${broker.email}">${broker.email}</a></address>
  <button class="btn" data-contact="${c.label} · ${c.cta}">${c.cta} ${arrow}</button></div></div></section>`
 }

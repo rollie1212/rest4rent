@@ -1,4 +1,4 @@
-import {about,aboutPage} from './about.mjs'
+import {about,aboutPage,founder} from './about.mjs'
 import {admin} from './admin.mjs'
 import {estimate as valueApartment,subject} from './valuation.mjs'
 import {randomUUID} from 'node:crypto'
@@ -76,6 +76,7 @@ function landing(){
  if(key==='about'){
   kind='AboutPage'
   entity={mainEntity:{'@id':base+'/#rest4rent'},headline:profile.heading}
+  extra.push(founder(lang,base))
   extra.push({'@type':'FAQPage',mainEntity:profile.questions.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))})
   return aboutPage(lang,prefix,arrow)
  }

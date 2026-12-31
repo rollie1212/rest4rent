@@ -21,6 +21,8 @@ export function head({base,path,lang,title,desc,image,kind,entity,crumbs,propert
  const locales=languages.filter(l=>!property||available(property,l))
  const robots=property&&(property.demo||!locales.includes(lang))?'<meta name="robots" content="noindex">':''
  const agent={'@type':'RealEstateAgent','@id':base+'/#rest4rent',name:'rest4rent',url:base+'/',areaServed:'Praha'}
+ const person=extra.find(item=>item['@type']==='Person')
+ if(kind==='AboutPage'&&person)agent.founder={'@id':person['@id']}
  const graph=[agent,{'@type':kind,name:kind==='WebSite'?'rest4rent':title,description:desc,url,image:base+image,inLanguage:lang,publisher:{'@id':agent['@id']},...entity},...extra]
  if(crumbs.length>1)graph.push({'@type':'BreadcrumbList',itemListElement:crumbs.map(([label,href],i)=>({'@type':'ListItem',position:i+1,name:label,item:base+root(lang)+href}))})
  const tags={'og:title':name,'og:description':desc,'og:url':url,'og:image':base+image,'og:type':kind==='Article'?'article':'website','og:site_name':'rest4rent','og:locale':{cs:'cs_CZ',en:'en_GB',ru:'ru_RU'}[lang]}

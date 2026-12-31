@@ -219,6 +219,8 @@ dialog .pic img{object-fit:contain;background:var(--surface)}
 .story summary{cursor:pointer;font-weight:700;padding-block:var(--md)}
 .story summary::marker{color:var(--accent)}
 #contact{padding:var(--xl);background:var(--surface)}
+#contact address{font-style:normal;display:grid;justify-items:start}
+#contact address a{display:flex;align-items:center;min-height:var(--tap);max-width:100%}
 #contact button{margin-top:var(--md)}
 @media(max-width:50rem){
  .aboutLead,.areas,.story{grid-template-columns:minmax(0,1fr);gap:var(--lg)}

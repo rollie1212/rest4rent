@@ -32,6 +32,13 @@ for(const [,url] of paths){
  assert(graph.every(e=>e['@type']!=='WebSite'||e.name==='rest4rent'))
  if(url.endsWith('/o-nas')){
   assert(graph.some(e=>e['@type']==='AboutPage'))
+  const person=graph.find(e=>e['@type']==='Person')
+  assert.equal(person.name,'Artem Starikov')
+  assert.equal(graph.find(e=>e['@type']==='RealEstateAgent').founder['@id'],person['@id'])
+  assert.equal(person.identifier.value,'21281378')
+  assert(html.includes('IČO '+person.identifier.value))
+  assert(html.includes('href="tel:'+person.telephone+'"'))
+  assert(html.includes('href="mailto:'+person.email+'"'))
   assert.equal(graph.find(e=>e['@type']==='FAQPage').mainEntity.length,8)
   assert.equal((html.match(/<details>/g)||[]).length,8)
  }
@@ -56,6 +63,9 @@ for(const lang of ['cs','ru','en']){
   await page.evaluate(()=>document.fonts.ready)
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
  }
+ assert.equal(await page.innerText('#artem h2'),lang==='ru'?'Артём Стариков':'Artem Starikov')
+ assert.equal(await page.getAttribute('#contact a:first-child','href'),'tel:+420773152421')
+ assert.equal(await page.getAttribute('#contact a:last-child','href'),'mailto:restconsult@seznam.cz')
  await page.click('details:first-child summary')
  await page.click('#contact button')
  await page.waitForSelector('dialog [name=phone]')
