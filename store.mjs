@@ -86,9 +86,10 @@ export async function listings(){
 }
 export async function saveLead(r){
  if(!pool)return appendFile(process.env.LEADS_FILE||'leads.ndjson',JSON.stringify(r)+'\n',{mode:0o600})
- await pool.query(`INSERT INTO leads(id,lang,name,phone,topic,property_id,consent,estimate)
+ const result=await pool.query(`INSERT INTO leads(id,lang,name,phone,topic,property_id,consent,estimate)
  VALUES($1,$2,$3,$4,$5,$6,true,$7) ON CONFLICT(id) DO NOTHING`,
  [r.id,r.lang,r.name,r.phone,r.topic,r.propertyId,r.estimate])
+ return result.rowCount===1
 }
 export async function health(){
  if(pool)await pool.query('SELECT id FROM leads LIMIT 0')

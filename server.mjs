@@ -2,6 +2,7 @@ import {about,aboutPage,founder} from './about.mjs'
 import {admin} from './admin.mjs'
 import {estimate as valueApartment,subject} from './valuation.mjs'
 import {randomUUID} from 'node:crypto'
+import {notifyLead} from './telegram.mjs'
 import http from 'node:http'
 import {setup,listings,saveLead,health,persistent} from './store.mjs'
 import {readFile} from 'node:fs/promises'
@@ -163,7 +164,7 @@ http.createServer(async(req,res)=>{
  const report=previous?.expires>Date.now()?previous.report:null
  const id=typeof x.id==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(x.id)?x.id:randomUUID()
  const record={id,propertyId:Number.isSafeInteger(x.propertyId)?x.propertyId:null,lang,date:new Date().toISOString(),name:x.name.trim(),phone:x.phone,consent:true,topic:x.topic,estimate:x.area?(report||subject(x)):null}
- await saveLead(record)
+ if(await saveLead(record))void notifyLead(record)
  return send('application/json','{"ok":true}')
  }
  if(path==='/robots.txt')return send('text/plain','User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /healthz\nSitemap: '+base+'/sitemap.xml')

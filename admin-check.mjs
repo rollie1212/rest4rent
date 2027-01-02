@@ -9,7 +9,7 @@ if(!database||!database.startsWith('postgresql:///postgres?host=/private/tmp/pat
 const base='http://127.0.0.1:4894'
 const pass=randomBytes(24).toString('hex')
 const hash='test:'+scryptSync(pass,'test',32).toString('hex')
-const child=spawn(process.execPath,['server.mjs'],{env:{...process.env,NODE_ENV:'production',ADMIN_HASH:hash,DATABASE_URL:database,SITE_URL:base,HOST:'127.0.0.1',PORT:'4894'}})
+const child=spawn(process.execPath,['server.mjs'],{env:{...process.env,TELEGRAM_BOT_TOKEN:'',TELEGRAM_CHAT_ID:'',NODE_ENV:'production',ADMIN_HASH:hash,DATABASE_URL:database,SITE_URL:base,HOST:'127.0.0.1',PORT:'4894'}})
 child.stderr.pipe(process.stderr)
 const db=new pg.Client({connectionString:database})
 let browser
@@ -17,7 +17,7 @@ try{
  await Promise.race([once(child.stdout,'data'),once(child,'exit').then(()=>{throw Error('Startup failed')})])
  await db.connect()
  browser=await chromium.launch({channel:'chrome'})
- const p=await browser.newPage()
+ const p=await (await browser.newContext()).newPage()
  const errors=[]
  p.on('pageerror',err=>errors.push(err.message))
  p.setDefaultTimeout(5000)
@@ -74,6 +74,12 @@ try{
  await q.check('[name=consent]')
  await q.click('dialog .btn')
  await q.waitForSelector('#done')
+ const leadId=(await db.query('SELECT id FROM leads')).rows[0].id
+ const direct=await p.context().newPage()
+ await direct.goto(base+'/admin#lead='+leadId)
+ await direct.locator('dialog[open] #editTitle').waitFor({timeout:5000})
+ assert.equal(await direct.textContent('#editTitle'),'Тестовый клиент')
+ await direct.close()
  await p.click('#refresh')
  await p.waitForFunction(()=>document.querySelector('[data-tab=leads]').textContent.includes('(1)'))
  await p.click('[data-tab=leads]')

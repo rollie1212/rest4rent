@@ -4,7 +4,7 @@
   "description": "",
   "main": "server.mjs",
   "scripts": {
-    "test": "node --test valuation.test.mjs && node check.mjs",
+    "test": "node --test valuation.test.mjs telegram.test.mjs && node check.mjs",
     "start": "node --env-file-if-exists=.env server.mjs"
   },
   "keywords": [],

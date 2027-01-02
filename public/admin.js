@@ -47,6 +47,13 @@ async function load(reset=false){
   signedIn(true)
   if(reset)changeTab(tab);else draw()
   message.textContent=''
+  if(reset&&location.hash.startsWith('#lead=')){
+   const lead=data.leads.find(item=>item.id===location.hash.slice(6))
+   changeTab('leads')
+   history.replaceState(null,'',location.pathname)
+   if(lead)openEditor(lead)
+   else message.textContent='Заявка не найдена.'
+  }
   return true
  }catch(e){message.textContent=e.message;return false}
 }
