@@ -31,6 +31,12 @@ assert(await dial.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)
 await dial.close()
 const paths=[...(await (await fetch(base+'/sitemap.xml')).text()).matchAll(/<loc>(.*?)<\/loc>/g)]
 assert.equal(paths.length,60)
+assert.equal(new Set(paths.map(m=>m[1])).size,paths.length)
+assert((await (await fetch(base+'/robots.txt')).text()).includes('Sitemap: '+base+'/sitemap.xml'))
+for(const [,url] of paths){
+ assert.equal(new URL(url).origin,base)
+ assert(!/\/(admin|call|healthz|nabidky)(\/|$)/.test(new URL(url).pathname))
+}
 for(const [,url] of paths){
  const html=await (await fetch(url)).text()
  assert(html.includes('rel="canonical" href="'+url+'"'))

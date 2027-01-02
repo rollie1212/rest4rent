@@ -143,6 +143,12 @@ http.createServer(async(req,res)=>{
  let lang='cs'
  try{
  const u=new URL(req.url,base)
+ const legacyHost=req.headers.host?.split(':')[0].toLowerCase()
+ if(base==='https://www.rest4rent.eu'&&['rest4rent-production.up.railway.app','rest4rent.eu'].includes(legacyHost)
+    &&['GET','HEAD'].includes(req.method)&&u.pathname!=='/healthz'){
+  res.writeHead(308,{Location:base+u.pathname+u.search})
+  return res.end()
+ }
  if(/^\/(admin|media)(\/|$)/.test(u.pathname))return await admin(req,res,u,base,send)
  lang=languages.find(l=>root(l)&&u.pathname.startsWith(root(l)+'/'))||'cs'
  const path=u.pathname.slice(root(lang).length)
