@@ -1,0 +1,8 @@
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:#1d1d1b;color:#faf7ef;font:16px/1.5 system-ui;text-align:center}
+main{width:min(88%,360px)}
+strong{color:#eea086;font-size:20px}
+h1{font:normal 34px Georgia,serif;margin:32px 0 24px}
+a{display:block;background:#eea086;color:#1d1d1b;padding:14px 6px;border-radius:8px;font-weight:600;text-decoration:none}
+[hidden]{display:none}
+span{display:block;font-size:21px}
+p{color:#d4d1cb;font-size:15px}

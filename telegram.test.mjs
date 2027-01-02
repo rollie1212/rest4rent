@@ -17,7 +17,12 @@ test('Telegram sends a private CRM link with optional contact details',async()=>
  assert.match(body.text,/№23/)
  assert.doesNotMatch(body.text,/Test|420000|Private/)
  assert.equal(body.reply_markup.inline_keyboard[0][0].url,'https://example.org/admin#lead=test')
- await notifyLead(lead,{...env,TELEGRAM_INCLUDE_CONTACTS:'true'},send)
+ assert.equal(body.reply_markup.inline_keyboard[0].length,1)
+ await notifyLead({...lead,phone:'+420 (000) 000-000'},{...env,TELEGRAM_INCLUDE_CONTACTS:'true'},send)
+ assert.deepEqual(body.reply_markup.inline_keyboard,[[
+  {text:'Открыть заявку в CRM',url:'https://example.org/admin#lead=test'},
+  {text:'Позвонить',url:'https://example.org/call#'+lead.phone}
+ ]])
  assert.ok(body.text.includes(lead.phone))
  assert.doesNotMatch(body.text,/Private/)
 })

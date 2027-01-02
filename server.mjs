@@ -147,6 +147,10 @@ http.createServer(async(req,res)=>{
  lang=languages.find(l=>root(l)&&u.pathname.startsWith(root(l)+'/'))||'cs'
  const path=u.pathname.slice(root(lang).length)
  if(['/ru','/en'].includes(path)){res.writeHead(308,{Location:path+'/'});return res.end()}
+ if(u.pathname==='/call'&&['GET','HEAD'].includes(req.method)){
+  res.setHeader('X-Robots-Tag','noindex, nofollow')
+  return send('text/html',await readFile('call.html'))
+ }
  if(path==='/healthz'){await health();return send('text/plain','ok')}
  if(req.method==='POST'){
  if(!['/estimate','/lead'].includes(path))return send('text/plain','',404)

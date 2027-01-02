@@ -17,6 +17,18 @@ const page=await browser.newPage()
 const errors=[]
 page.on('pageerror',err=>errors.push(err))
 page.setDefaultTimeout(4500)
+const dial=await browser.newPage({viewport:{width:320,height:640}})
+const response=await dial.goto(base+'/call#bad')
+assert.match(response.headers()['x-robots-tag'],/noindex/)
+assert.equal(await dial.locator('a[href]').count(),0)
+await dial.goto('about:blank')
+await dial.goto(base+'/call#+12025550147',{waitUntil:'commit'})
+await dial.locator('#dial').waitFor({timeout:4500})
+assert.equal(await dial.locator('#dial').getAttribute('href'),'tel:+12025550147')
+assert.equal(await dial.evaluate(()=>location.hash),'')
+assert(await dial.locator('#dial').isVisible())
+assert(await dial.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+await dial.close()
 const paths=[...(await (await fetch(base+'/sitemap.xml')).text()).matchAll(/<loc>(.*?)<\/loc>/g)]
 assert.equal(paths.length,60)
 for(const [,url] of paths){
